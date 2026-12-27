@@ -38,7 +38,7 @@ The MVP ships with six official dreams:
 | Yue Fei | Song | `Iron Cavalry at Wind-Wave Pavilion` |
 | Wang Yangming | Ming | `The Heart-Lamp at Longchang` |
 
-Each dream has 5-7 nodes, 2-4 choices per node, five mutable stats, and at least three reachable endings. Every choice now produces an immediate story consequence called **Echo of the Last Thought**, so different routes feel more dramatic even before the final ending.
+Each official dream has six nodes and four endings. Custom local samples have three nodes. The level format supports 3–12 nodes, 2–4 choices per node, five stats and 3–6 reachable endings. Every choice now produces an immediate story consequence called **Echo of the Last Thought**, so different routes feel more dramatic even before the final ending.
 
 ## AI Dream Creator
 
@@ -56,7 +56,7 @@ Without a configured AI proxy, players can still play official dreams and save a
 
 ## Tech Stack
 
-- **Frontend:** Vite, React, TypeScript, Tailwind CSS
+- **Frontend:** Vite, React, TypeScript, CSS
 - **Validation:** Zod schemas for all dream data
 - **Sharing:** `lz-string` compressed URL hash payloads
 - **AI proxy:** Vercel Serverless Function + OpenAI Responses API Structured Outputs
@@ -65,52 +65,47 @@ Without a configured AI proxy, players can still play official dreams and save a
 
 ## Quick Start
 
+Use Node.js 24 and npm. Serve over HTTPS or localhost for browser UUIDs and clipboard access.
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Run the main checks:
+Install Chromium once before browser tests. After setup, Vitest and Playwright use local fixtures and mocked AI responses. The audit requires network access. Playwright serves the preceding production build.
 
 ```bash
-npm run build
-npm run test
+npx playwright install chromium
+npm run typecheck
 npm run lint
+npm run test:coverage
+npm run build
 npm run test:e2e
+npm audit --audit-level=high
 ```
 
-## AI Proxy Setup
+Run `npm test` for a quick pass. Coverage gates require 90% statements, functions and lines and 85% branches globally. The library retains 30 saves. Shares include the whole story, up to 24,000 encoded characters and 64,000 decoded bytes.
 
-The frontend never stores an OpenAI API key. Deploy `api/generate-dream.ts` to Vercel and configure:
+## AI proxy setup
 
-```bash
-OPENAI_API_KEY=your_openai_key
-OPENAI_MODEL=gpt-4o-mini
-ALLOWED_ORIGIN=https://your-github-username.github.io
-```
+Vite and Pages serve the static frontend. Deploy the project to Vercel and set `OPENAI_API_KEY` on the server. `OPENAI_MODEL` defaults to `gpt-4o-mini`. See [.env.example](.env.example) and [security guidance](SECURITY.md).
 
-Then set the frontend variable:
+- The browser calls same-origin `/api/generate-dream` by default. For Pages set the repository variable `VITE_AI_PROXY_URL` to the full HTTPS endpoint. `VITE_BASE_PATH` defaults to `./`. Rebuild after changes.
+- Set server-side `ALLOWED_ORIGINS` to a comma-separated list of extra origins such as `https://study8677.github.io`, without paths. An Origin is required. The default allows only same-origin requests.
+- For private access set `DREAM_API_TOKEN` and enter the access token at runtime in the creator. Never enter an OpenAI key there or put secrets into `VITE_*`.
+- `TRUST_PROXY` defaults to false. Each process admits five requests per IP per ten minutes and 500 per UTC day overall. Configure a shared quota for multi-instance deployments.
 
-```bash
-VITE_AI_PROXY_URL=https://your-vercel-project.vercel.app/api/generate-dream
-```
-
-For GitHub Pages, add `VITE_AI_PROXY_URL` as a repository variable so the deploy workflow can inject it during build.
-
-## Project Structure
+## Project structure
 
 ```text
-api/generate-dream.ts        # Vercel AI proxy
-public/covers/               # Official SVG cover art
-src/App.tsx                  # Hash-routed app shell
-src/data/dreams.ts           # Official dream levels
-src/data/figures.ts          # Historical figure catalog
-src/lib/game.ts              # Deterministic game engine
-src/lib/schemas.ts           # Zod schema contracts
-src/lib/share.ts             # URL sharing codec
-src/lib/storage.ts           # localStorage persistence
-tests/unit/game.test.ts      # Engine/schema/share tests
-tests/e2e/app.spec.ts        # Core browser flows
+api/generate-dream.ts
+src/App.tsx
+src/components/    HomePage, DreamCreator, DreamLibrary, DreamPlayer
+src/data/          figures.ts, dreams.ts, sample.ts
+src/lib/           game.ts, schemas.ts, creation.ts, json.ts, assets.ts
+                   aiClient.ts, http.ts, share.ts, storage.ts, router.ts
+public/            covers/, favicon.svg, og-preview.png
+tests/             unit/, e2e/
 ```
 
 ## Roadmap

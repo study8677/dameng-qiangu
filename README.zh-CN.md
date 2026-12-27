@@ -39,7 +39,7 @@
 | 岳飞 | 宋 | 《风波铁马》 |
 | 王阳明 | 明 | 《龙场心灯》 |
 
-每个梦境包含 5-7 个节点、每个节点 2-4 个选择、五维数值变化、至少 3 个可达结局。当前版本还加入了 **“上一念回响”**：每次选择后，玩家会立即看到这次抉择造成的戏剧性后果；结局页也会把整条选择轨迹串起来，让不同路线更有分支感。
+每个官方梦境有 6 个节点、4 个结局。自定义人物的本地样例有 3 个节点。关卡格式支持 3 至 12 个节点，每个节点有 2 至 4 个选择，包含五维数值和 3 至 6 个可达结局。当前版本还加入了 **“上一念回响”**：每次选择后，玩家会立即看到这次抉择造成的戏剧性后果；结局页也会把整条选择轨迹串起来，让不同路线更有分支感。
 
 ## AI 制作梦境
 
@@ -51,13 +51,13 @@ AI 生成被限制为：
 - 官方人物或自定义历史人物；
 - 严格结构化 `DreamLevel` JSON；
 - 可游玩的节点、选项、数值和结局；
-- 只生成旁白、史官点评、结局文案，不生成可执行代码。
+- 生成场景、选项、选择后果和结局文案。
 
 如果没有配置 AI 代理，官方梦境和本地样例仍然可以正常游玩。
 
 ## 技术栈
 
-- **前端：** Vite、React、TypeScript、Tailwind CSS
+- **前端：** Vite、React、TypeScript、CSS
 - **数据校验：** Zod
 - **分享：** `lz-string` 压缩 URL hash
 - **AI 代理：** Vercel Serverless Function + OpenAI Responses API Structured Outputs
@@ -66,52 +66,47 @@ AI 生成被限制为：
 
 ## 本地启动
 
+使用 Node.js 24 和 npm。请在 HTTPS 或 localhost 下运行，以便浏览器生成 UUID 和访问剪贴板。
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-常用检查：
+首次浏览器测试前安装 Chromium。依赖和浏览器就绪后，Vitest 和 Playwright 使用本地数据与模拟 AI 响应。审计需要网络。Playwright 测试上一步生成的生产构建。
 
 ```bash
-npm run build
-npm run test
+npx playwright install chromium
+npm run typecheck
 npm run lint
+npm run test:coverage
+npm run build
 npm run test:e2e
+npm audit --audit-level=high
 ```
+
+快速运行用 `npm test`。覆盖率门禁要求语句、函数和行各至少 90%，分支至少 85%。存档最多保留 30 条。分享链接携带完整剧情，编码上限 24,000 字符，解压后最多 64,000 字节。
 
 ## AI 代理配置
 
-前端不会保存 OpenAI API Key。请把 `api/generate-dream.ts` 部署到 Vercel，并配置服务端环境变量：
+Vite 和 Pages 仅提供静态前端。将本项目部署到 Vercel，在服务端设置 `OPENAI_API_KEY`，可用 `OPENAI_MODEL` 覆盖默认的 `gpt-4o-mini`。参考 [.env.example](.env.example) 和 [安全策略](SECURITY.md)。
 
-```bash
-OPENAI_API_KEY=your_openai_key
-OPENAI_MODEL=gpt-4o-mini
-ALLOWED_ORIGIN=https://your-github-username.github.io
-```
-
-然后在前端配置：
-
-```bash
-VITE_AI_PROXY_URL=https://your-vercel-project.vercel.app/api/generate-dream
-```
-
-如果部署到 GitHub Pages，可以把 `VITE_AI_PROXY_URL` 加到 GitHub 仓库变量里，让 Pages workflow 在构建时注入。
+- 前端默认请求同源 `/api/generate-dream`。Pages 使用仓库变量 `VITE_AI_PROXY_URL` 指向完整 HTTPS 端点。默认 `VITE_BASE_PATH=./`，修改后需要重新构建。
+- 在服务端将 `ALLOWED_ORIGINS` 设为逗号分隔的额外来源，如 `https://study8677.github.io`，不含路径。必须有 Origin。未配置时仅接受同源。
+- 私有代理可设置 `DREAM_API_TOKEN`，用户在创建页临时输入访问令牌。切勿输入 OpenAI 密钥或把任何密钥放进 `VITE_*`。
+- `TRUST_PROXY` 默认关闭。单进程每 IP 每 10 分钟最多 5 次，每 UTC 日合计最多 500 次。多实例部署需另设共享限额。
 
 ## 项目结构
 
 ```text
-api/generate-dream.ts        # Vercel AI 代理
-public/covers/               # 官方人物封面 SVG
-src/App.tsx                  # Hash 路由与页面
-src/data/dreams.ts           # 官方梦境数据
-src/data/figures.ts          # 历史人物目录
-src/lib/game.ts              # 确定性游戏引擎
-src/lib/schemas.ts           # Zod 数据契约
-src/lib/share.ts             # 分享链接编码/解码
-src/lib/storage.ts           # localStorage 保存
-tests/unit/game.test.ts      # 引擎、schema、分享测试
-tests/e2e/app.spec.ts        # 核心浏览器流程
+api/generate-dream.ts
+src/App.tsx
+src/components/    HomePage, DreamCreator, DreamLibrary, DreamPlayer
+src/data/          figures.ts, dreams.ts, sample.ts
+src/lib/           game.ts, schemas.ts, creation.ts, json.ts, assets.ts
+                   aiClient.ts, http.ts, share.ts, storage.ts, router.ts
+public/            covers/, favicon.svg, og-preview.png
+tests/             unit/, e2e/
 ```
 
 ## 路线图

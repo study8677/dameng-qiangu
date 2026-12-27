@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Restrict generation origins, add optional bearer access, process quotas and bounded requests. Replace `ALLOWED_ORIGIN` with `ALLOWED_ORIGINS`.
+- Validate graphs, cover paths and compressed shares. Migrate local arrays on write and preserve healthy records.
+- Separate creation, library and play views. Add cancellation, keyboard focus management, deletion confirmation and clipboard fallback.
+- Update dependencies and require Node 24, strict checks, offline coverage tests, browser tests and audit before Pages deployment.
+
 ## 0.1.0 - 2026-06-09
 
 - Initial GitHub Pages MVP.

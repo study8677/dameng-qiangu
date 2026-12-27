@@ -5,16 +5,19 @@ Thanks for helping improve 大梦千古.
 ## Development
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
 Before submitting changes:
 
 ```bash
-npm run build
-npm run test
+npx playwright install chromium
+npm run typecheck
+npm run test:coverage
 npm run lint
+npm audit --audit-level=high
+npm run build
 npm run test:e2e
 ```
 
