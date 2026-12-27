@@ -81,7 +81,7 @@ export type PlayerRun = {
 }
 
 export type GenerateDreamRequest = {
-  figure: HistoricalFigure
+  figure: Pick<HistoricalFigure, 'id' | 'name' | 'era' | 'tags' | 'summary' | 'cover'>
   theme: string
   style: string
   length: string

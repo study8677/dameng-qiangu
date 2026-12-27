@@ -1,76 +1,102 @@
 import { z } from 'zod'
-import type { FigureId } from '../types'
+import { figures } from '../data/figures.js'
+import type { FigureId } from '../types.js'
+import { validateDreamGraph } from './game.js'
 
+const covers = figures.map((figure) => figure.cover)
+export const coverSchema = z.enum(covers)
 export const figureIdSchema = z
   .string()
-  .min(1)
   .max(80)
-  .regex(/^(confucius|quyuan|zhugeliang|libai|yuefei|wangyangming|custom-[a-z0-9-]+)$/)
-  .transform((value) => value as FigureId)
+  .refine((id): id is FigureId => figures.some((f) => f.id === id) || /^custom-[a-z0-9-]+$/.test(id))
 
-export const statBlockSchema = z.object({
-  wisdom: z.number().int().min(0).max(100),
-  courage: z.number().int().min(0).max(100),
-  sanity: z.number().int().min(0).max(100),
-  reputation: z.number().int().min(0).max(100),
-  fate: z.number().int().min(0).max(100),
+const id = z
+  .string()
+  .min(1)
+  .max(128)
+  .regex(/^[a-zA-Z0-9_-]+$/)
+  .refine((value) => !['__proto__', 'prototype', 'constructor'].includes(value))
+const text = (max: number) => z.string().trim().min(1).max(max)
+const stat = z.int().min(0).max(100)
+const delta = z.int().min(-20).max(20)
+export const statBlockSchema = z.strictObject({
+  wisdom: stat,
+  courage: stat,
+  sanity: stat,
+  reputation: stat,
+  fate: stat,
 })
-
-const effectBlockSchema = z.object({
-  wisdom: z.number().int().min(-20).max(20),
-  courage: z.number().int().min(-20).max(20),
-  sanity: z.number().int().min(-20).max(20),
-  reputation: z.number().int().min(-20).max(20),
-  fate: z.number().int().min(-20).max(20),
+const effects = z.strictObject({
+  wisdom: delta,
+  courage: delta,
+  sanity: delta,
+  reputation: delta,
+  fate: delta,
 })
-
-export const choiceSchema = z.object({
-  id: z.string().min(1),
-  label: z.string().min(1).max(40),
-  intent: z.string().min(1).max(80),
-  targetId: z.string().min(1),
-  preview: z.string().min(1).max(90),
-  result: z.string().min(1).max(180).default('梦境的走向悄然改变。'),
-  effects: effectBlockSchema.partial(),
+export const choiceSchema = z.strictObject({
+  id,
+  label: text(40),
+  intent: text(80),
+  targetId: id,
+  preview: text(90),
+  result: text(180),
+  effects: effects.partial(),
 })
-
-export const dreamNodeSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1).max(40),
-  body: z.string().min(1).max(520),
+export const dreamNodeSchema = z.strictObject({
+  id,
+  title: text(40),
+  body: text(520),
   choices: z.array(choiceSchema).min(2).max(4),
 })
-
-export const dreamEndingSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1).max(40),
-  body: z.string().min(1).max(360),
+export const dreamEndingSchema = z.strictObject({
+  id,
+  title: text(40),
+  body: text(360),
   tone: z.enum(['bright', 'tragic', 'quiet', 'warning']),
 })
-
-export const dreamLevelSchema = z.object({
+export const dreamLevelSchema = z.strictObject({
   schemaVersion: z.literal('dream-level-v1'),
-  id: z.string().min(1),
+  id,
   source: z.enum(['official', 'ai', 'local', 'shared']),
-  title: z.string().min(1).max(50),
-  summary: z.string().min(1).max(180),
+  title: text(50),
+  summary: text(180),
   figureId: figureIdSchema,
-  figureName: z.string().min(1).max(24),
-  era: z.string().min(1).max(20),
-  cover: z.string().min(1),
-  tags: z.array(z.string().min(1).max(12)).min(1).max(6),
+  figureName: text(24),
+  era: text(20),
+  cover: coverSchema,
+  tags: z.array(text(12)).min(1).max(6),
   initialStats: statBlockSchema,
-  startNodeId: z.string().min(1),
+  startNodeId: id,
   nodes: z.array(dreamNodeSchema).min(3).max(12),
   endings: z.array(dreamEndingSchema).min(3).max(6),
 })
 
-export const savedDreamSchema = z.object({
-  id: z.string().min(1),
-  createdAt: z.string().min(1),
-  dream: dreamLevelSchema,
-})
+// Structured Outputs requires every object property (including every effect).
+export const narrativeSchema = dreamLevelSchema
+  .pick({
+    title: true,
+    summary: true,
+    tags: true,
+    initialStats: true,
+    startNodeId: true,
+    endings: true,
+  })
+  .extend({
+    nodes: z
+      .array(
+        dreamNodeSchema.extend({
+          choices: z.array(choiceSchema.extend({ effects })).min(2).max(4),
+        }),
+      )
+      .min(3)
+      .max(12),
+  })
 
-export const savedDreamsSchema = z.array(savedDreamSchema)
-
-export type DreamLevelInput = z.input<typeof dreamLevelSchema>
+export const playableDreamSchema = dreamLevelSchema.refine((dream) => validateDreamGraph(dream).ok)
+export const savedDreamSchema = z
+  .strictObject({
+    id,
+    createdAt: z.iso.datetime(),
+    dream: playableDreamSchema,
+  })
+  .refine((item) => item.id === item.dream.id)

@@ -1,4 +1,4 @@
-import type { HistoricalFigure } from '../types'
+import type { HistoricalFigure } from '../types.js'
 
 export const figures: HistoricalFigure[] = [
   {
