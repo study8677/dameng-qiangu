@@ -16,8 +16,8 @@
       <text x="96" y="61" fill="#9c2f35" font-size="18" font-weight="800" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">AI-native historical interactive fiction</text>
     </g>
 
-    <g transform="translate(48 156)">
-      <text x="0" y="0" fill="#111827" font-size="64" font-weight="900" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">Enter a Great Mind's Dream</text>
+    <g transform="translate(48 189)">
+      <text x="0" y="0" fill="#111827" font-size="56" font-weight="900" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">Enter a Great Mind's Dream</text>
       <text x="0" y="48" fill="#586371" font-size="25" font-weight="600" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">Play pre-Qing historical figures. Create your own dream levels with AI.</text>
     </g>
 
@@ -25,8 +25,8 @@
       <rect x="0" y="0" width="288" height="154" rx="12" fill="#1c524c"/>
       <text x="26" y="42" fill="#f7f4ed" font-size="24" font-weight="800" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">Zhuge Liang</text>
       <text x="26" y="78" fill="#d9f0ea" font-size="17" font-weight="700" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">The Last Lamp at Wuzhang</text>
-      <text x="26" y="115" fill="#ffffff" font-size="16" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">Steady campaign, final gamble, or</text>
-      <text x="26" y="139" fill="#ffffff" font-size="16" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">legacy strategy?</text>
+      <text x="26" y="115" fill="#ffffff" font-size="15" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">Steady campaign, final gamble, or</text>
+      <text x="26" y="139" fill="#ffffff" font-size="15" font-family="system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">legacy strategy?</text>
     </g>
 
     <g transform="translate(368 282)">
