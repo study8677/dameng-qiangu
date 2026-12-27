@@ -25,3 +25,8 @@ test-results
 *.njsproj
 *.sln
 *.sw?
+
+.npm-cache/
+.env
+.env.*
+!.env.example
