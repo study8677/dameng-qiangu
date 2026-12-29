@@ -407,7 +407,7 @@ function CreatePage() {
 
 function MinePage() {
   const [items, setItems] = useState<SavedDream[]>(() => getSavedDreams())
-  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [copyStatus, setCopyStatus] = useState<{ id: string; label: string } | null>(null)
 
   function refresh() {
     setItems(getSavedDreams())
@@ -415,8 +415,17 @@ function MinePage() {
 
   async function onCopy(dream: DreamLevel) {
     const url = `${window.location.origin}${window.location.pathname}#dream=${encodeSharedDream(dream)}`
-    await copyShareLink(url)
-    setCopiedId(dream.id)
+    const pending = { id: dream.id, label: '复制中…' }
+    setCopyStatus(pending)
+    let label: string
+    try {
+      await copyShareLink(url)
+      label = '已复制'
+    } catch {
+      label = '复制失败，重试'
+    }
+    // An earlier write can finish after the user has tried again.
+    setCopyStatus((current) => (current === pending ? { id: dream.id, label } : current))
   }
 
   return (
@@ -459,7 +468,9 @@ function MinePage() {
                 </button>
                 <button type="button" onClick={() => onCopy(item.dream)}>
                   <Copy size={16} />
-                  {copiedId === item.dream.id ? '已复制' : '分享链接'}
+                  <span aria-live="polite">
+                    {copyStatus?.id === item.dream.id ? copyStatus.label : '分享链接'}
+                  </span>
                 </button>
                 <button
                   className="danger"

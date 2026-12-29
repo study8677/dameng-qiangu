@@ -26,10 +26,15 @@ export async function copyShareLink(url: string) {
     return
   }
 
+  const previousFocus = document.activeElement
   const input = document.createElement('textarea')
   input.value = url
   document.body.appendChild(input)
-  input.select()
-  document.execCommand('copy')
-  document.body.removeChild(input)
+  try {
+    input.select()
+    if (!document.execCommand('copy')) throw new Error('复制失败')
+  } finally {
+    input.remove()
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true })
+  }
 }
